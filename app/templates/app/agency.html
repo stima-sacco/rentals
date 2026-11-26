@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ agency.name }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <div class="agent">
+      <span class="avatar">{{ agency.name|slice:":2" }}</span>
+      <div>
+        <h1 style="margin:0">{{ agency.name }}</h1>
+        <div class="muted small">{% if agency.location %}{{ agency.location }} · {% endif %}{{ props|length }} available listing{{ props|length|pluralize }}</div>
+      </div>
+    </div>
+    {% if agency.about %}<p class="prose" style="margin-top:12px">{{ agency.about }}</p>{% endif %}
+    <div class="btn-row" style="margin:12px 0">
+      {% if agency.phone %}<a class="btn btn-sm" href="tel:{{ agency.phone }}">{% include 'partials/icon.html' with name='phone' %} {{ agency.phone }}</a>{% endif %}
+      {% if agency.email %}<a class="btn btn-sm btn-light" href="mailto:{{ agency.email }}">{% include 'partials/icon.html' with name='mail' %} Email</a>{% endif %}
+    </div>
+  </div>
+  {% if props %}
+    <div class="grid">{% for p in props %}{% include 'partials/property_card.html' %}{% endfor %}</div>
+  {% else %}
+    <div class="card empty"><p>No listings available right now.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

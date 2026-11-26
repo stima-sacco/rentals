@@ -1,0 +1,77 @@
+{% extends 'base.html' %}{% load rentals_tags %}
+{% block title %}{{ p.title }} – {{ p.location }}{% endblock %}
+{% block description %}{{ p.get_listing_type_display }}: {{ p.title }} in {{ p.location }} for {{ p.price|kes }}.{% endblock %}
+{% block body_class %}has-sticky{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="detail-media">
+    {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}">
+    {% else %}<div class="p-ph {{ p.listing_type }}">{% include 'partials/icon.html' with name='home' %}</div>{% endif %}
+  </div>
+
+  <div class="detail-layout">
+    <div>
+      <div class="detail-head">
+        <div class="btn-row" style="margin-bottom:8px">
+          <span class="badge {{ p.listing_type }}">{{ p.get_listing_type_display }}</span>
+          <span class="badge grey">{{ p.get_property_type_display }}</span>
+        </div>
+        <h1>{{ p.title }}</h1>
+        <div class="p-loc" style="margin-bottom:8px">{% include 'partials/icon.html' with name='pin' %} {{ p.location }}</div>
+        <div class="price">{{ p.price|kes }}{% if p.is_rental %} <small>/ month</small>{% endif %}</div>
+      </div>
+
+      <div class="spec-grid">
+        {% if p.property_type != 'land' %}
+        <div class="spec"><small>Bedrooms</small><b>{{ p.bedrooms }}</b></div>
+        <div class="spec"><small>Bathrooms</small><b>{{ p.bathrooms }}</b></div>
+        {% endif %}
+        <div class="spec"><small>Size</small><b>{% if p.size_sqm %}{{ p.size_sqm }} m²{% else %}–{% endif %}</b></div>
+        <div class="spec"><small>Listed</small><b>{{ p.created_at|date:"j M Y" }}</b></div>
+      </div>
+
+      {% if p.description %}
+      <h2>About this property</h2>
+      <p class="prose">{{ p.description }}</p>
+      {% endif %}
+    </div>
+
+    <aside class="detail-aside" id="enquire">
+      <div class="card card-pad" style="margin-bottom:14px">
+        <div class="agent">
+          <span class="avatar">{{ p.agency.name|slice:":2" }}</span>
+          <div>
+            <a href="{{ p.agency.get_absolute_url }}"><b>{{ p.agency.name }}</b></a>
+            <div class="muted small">{{ p.agency.properties.count }} listing{{ p.agency.properties.count|pluralize }}</div>
+          </div>
+        </div>
+        {% if p.agency.phone %}
+        <div class="btn-row" style="margin-top:14px">
+          <a class="btn" style="flex:1" href="tel:{{ p.agency.phone }}">{% include 'partials/icon.html' with name='phone' %} Call</a>
+          <a class="btn btn-light" style="flex:1" href="https://wa.me/{{ p.agency.phone|wa_number }}?text={{ 'Hi, I saw your listing on NyumbaHub: '|urlencode }}{{ p.title|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <form method="post" class="card card-pad">
+        {% csrf_token %}
+        <h2>Send an enquiry</h2>
+        {% for field in form %}{% include 'partials/field.html' %}{% endfor %}
+        <button class="btn btn-block" type="submit">{% include 'partials/icon.html' with name='mail' %} Send message</button>
+      </form>
+    </aside>
+  </div>
+
+  {% if similar %}
+  <section class="section">
+    <div class="section-head"><h2>Similar properties</h2></div>
+    <div class="scroller">{% for p in similar %}{% include 'partials/property_card.html' %}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+
+<div class="sticky-contact">
+  {% if p.agency.phone %}<a class="btn" href="tel:{{ p.agency.phone }}">{% include 'partials/icon.html' with name='phone' %} Call</a>{% endif %}
+  <a class="btn btn-light" href="#enquire">{% include 'partials/icon.html' with name='mail' %} Enquire</a>
+</div>
+{% endblock %}

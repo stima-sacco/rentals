@@ -1,0 +1,25 @@
+{% extends 'dashboard/base_dash.html' %}
+{% block title %}Enquiries{% endblock %}
+{% block dash %}
+<div class="dash-title"><h1>Enquiries</h1></div>
+{% for e in items %}
+<div class="card card-pad panel"{% if not e.is_read %} style="border-left:4px solid var(--brand)"{% endif %}>
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+    <div>
+      <b>{{ e.name }}</b> {% if not e.is_read %}<span class="badge">New</span>{% endif %}
+      <div class="muted small">about <a href="{{ e.property.get_absolute_url }}">{{ e.property.title }}</a> · {{ e.created_at|timesince }} ago</div>
+    </div>
+    <form method="post" action="{% url 'app:enquiry_toggle' e.pk %}">{% csrf_token %}
+      <button class="btn btn-sm btn-light" type="submit">{% if e.is_read %}Mark unread{% else %}Mark read{% endif %}</button>
+    </form>
+  </div>
+  <p class="prose" style="margin:10px 0">{{ e.message }}</p>
+  <div class="btn-row">
+    <a class="btn btn-sm" href="tel:{{ e.phone }}">{% include 'partials/icon.html' with name='phone' %} {{ e.phone }}</a>
+    {% if e.email %}<a class="btn btn-sm btn-light" href="mailto:{{ e.email }}?subject={{ 'Re: '|urlencode }}{{ e.property.title|urlencode }}">{% include 'partials/icon.html' with name='mail' %} Reply</a>{% endif %}
+  </div>
+</div>
+{% empty %}
+<div class="card empty"><p>No enquiries yet. They'll appear here when house-hunters contact you about a listing.</p></div>
+{% endfor %}
+{% endblock %}

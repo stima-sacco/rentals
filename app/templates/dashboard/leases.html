@@ -1,0 +1,35 @@
+{% extends 'dashboard/base_dash.html' %}{% load rentals_tags %}
+{% block title %}Leases{% endblock %}
+{% block dash %}
+<div class="dash-title">
+  <h1>Leases & rent</h1>
+  <div class="btn-row">
+    <a class="btn btn-sm" href="{% url 'app:lease_new' %}">{% include 'partials/icon.html' with name='plus' %} New lease</a>
+    <a class="btn btn-sm btn-light" href="{% url 'app:payment_new' %}">Record payment</a>
+  </div>
+</div>
+<div class="chips" style="margin-bottom:12px">
+  {% for key, label in statuses %}<a class="chip {% if status == key %}active{% endif %}" href="?status={{ key }}">{{ label }}</a>{% endfor %}
+</div>
+<div class="card">
+  {% if leases %}
+  <table class="table stack">
+    <thead><tr><th>Tenant</th><th>Property</th><th class="num">Rent</th><th>Period</th><th class="num">Balance</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for l in leases %}
+      <tr>
+        <td class="lead" data-label="Tenant"><a href="{{ l.get_absolute_url }}">{{ l.tenant_name }}</a></td>
+        <td data-label="Property">{{ l.property.title }}</td>
+        <td class="num" data-label="Rent">{{ l.monthly_rent|kes }}</td>
+        <td data-label="Period">{{ l.start_date|date:"j M y" }} – {% if l.end_date %}{{ l.end_date|date:"j M y" }}{% else %}open{% endif %}</td>
+        <td class="num" data-label="Balance">{% with b=l.balance %}{% if b > 0 %}<b style="color:var(--danger)">{{ b|kes }} due</b>{% elif b < 0 %}<span style="color:var(--ok)">{{ b|kes|cut:"-" }} credit</span>{% else %}<span class="muted">Paid up</span>{% endif %}{% endwith %}</td>
+        <td data-label="Status"><span class="badge {% if l.status == 'active' %}ok{% elif l.status == 'pending' %}sale{% else %}grey{% endif %}">{{ l.get_status_display }}</span></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p>No {% if status != 'all' %}{{ status }} {% endif %}leases.</p><a class="btn" href="{% url 'app:lease_new' %}">Create a lease</a></div>
+  {% endif %}
+</div>
+{% endblock %}

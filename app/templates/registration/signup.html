@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Create an account{% endblock %}
+{% block content %}
+<div class="container auth">
+  <div class="card">
+    <h1>Create an account</h1>
+    <p class="muted">Free for house-hunters and landlords.</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        {% if field.name == 'agency_name' %}<div id="agency-field">{% include 'partials/field.html' %}</div>
+        {% else %}{% include 'partials/field.html' %}{% endif %}
+      {% endfor %}
+      <button class="btn btn-block" type="submit">Create account</button>
+    </form>
+    <p class="center small" style="margin:16px 0 0">Already have an account? <a href="{% url 'app:login' %}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  // Only landlords need a business name
+  (function () {
+    var box = document.getElementById('agency-field');
+    function sync() {
+      var r = document.querySelector('input[name="role"]:checked');
+      box.style.display = r && r.value === 'landlord' ? '' : 'none';
+    }
+    document.querySelectorAll('input[name="role"]').forEach(function (el) { el.addEventListener('change', sync); });
+    sync();
+  })();
+</script>
+{% endblock %}

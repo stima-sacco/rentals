@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block footer %}{% endblock %}
+{% block content %}{% with url=request.resolver_match.url_name %}
+<div class="container dash">
+  <div class="dash-layout">
+    <nav class="dash-nav" aria-label="Dashboard">
+      <div class="small muted" style="margin-bottom:8px;font-weight:600">{% include 'partials/icon.html' with name='building' %} {{ request.agency.name }}</div>
+      <div class="chips">
+        <a class="chip {% if url == 'dashboard' %}active{% endif %}" href="{% url 'app:dashboard' %}">Overview</a>
+        <a class="chip {% if url == 'dash_properties' or url == 'property_new' or url == 'property_edit' %}active{% endif %}" href="{% url 'app:dash_properties' %}">Listings</a>
+        <a class="chip {% if url == 'dash_leases' or url == 'lease_new' or url == 'lease_edit' or url == 'lease_detail' or url == 'payment_new' %}active{% endif %}" href="{% url 'app:dash_leases' %}">Leases & rent</a>
+        <a class="chip {% if url == 'dash_finance' %}active{% endif %}" href="{% url 'app:dash_finance' %}">Finances</a>
+        <a class="chip {% if url == 'dash_expenses' or url == 'expense_new' or url == 'expense_edit' %}active{% endif %}" href="{% url 'app:dash_expenses' %}">Expenses</a>
+        <a class="chip {% if url == 'dash_enquiries' %}active{% endif %}" href="{% url 'app:dash_enquiries' %}">Enquiries</a>
+        <a class="chip {% if url == 'dash_team' %}active{% endif %}" href="{% url 'app:dash_team' %}">Team</a>
+        {% if user.is_agency_admin %}<a class="chip {% if url == 'dash_settings' %}active{% endif %}" href="{% url 'app:dash_settings' %}">Settings</a>{% endif %}
+      </div>
+      <form method="post" action="{% url 'app:logout' %}" class="show-xs" style="margin-top:10px">{% csrf_token %}<button class="btn btn-sm btn-light" type="submit">Sign out</button></form>
+    </nav>
+    <div>{% block dash %}{% endblock %}</div>
+  </div>
+</div>
+{% endwith %}{% endblock %}

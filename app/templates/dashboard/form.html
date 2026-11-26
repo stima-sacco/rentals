@@ -1,0 +1,17 @@
+{% extends 'dashboard/base_dash.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block dash %}
+<div class="dash-title"><h1>{{ title }}</h1><a class="btn btn-sm btn-light" href="{{ back }}">‹ Back</a></div>
+<form method="post" class="card card-pad" {% if multipart %}enctype="multipart/form-data"{% endif %}>
+  {% csrf_token %}
+  {% if note %}<p class="muted small">{{ note }}</p>{% endif %}
+  {{ form.non_field_errors }}
+  <div class="form-grid">{% for field in form %}{% include 'partials/field.html' %}{% endfor %}</div>
+  <div class="btn-row"><button class="btn" type="submit">Save</button><a class="btn btn-light" href="{{ back }}">Cancel</a></div>
+</form>
+{% if delete_url %}
+<form method="post" action="{{ delete_url }}" class="danger-zone" data-confirm="Delete this permanently? This cannot be undone.">
+  {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">Delete</button>
+</form>
+{% endif %}
+{% endblock %}

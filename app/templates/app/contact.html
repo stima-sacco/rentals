@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Contact us{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>Contact us</h1><p class="muted">Questions about a listing, your account or our products? We're here to help.</p></div>
+  <div class="contact-layout">
+    <div class="card card-pad contact-list" style="margin-bottom:14px">
+      <a href="tel:+254700000000"><span class="ico">{% include 'partials/icon.html' with name='phone' %}</span><div><b>Call us</b><div class="muted small">+254 700 000 000</div></div></a>
+      <a href="mailto:hello@nyumbahub.co.ke"><span class="ico">{% include 'partials/icon.html' with name='mail' %}</span><div><b>Email</b><div class="muted small">hello@nyumbahub.co.ke</div></div></a>
+      <div><span class="ico">{% include 'partials/icon.html' with name='pin' %}</span><div><b>Office</b><div class="muted small">Westlands, Nairobi</div></div></div>
+      <div><span class="ico">{% include 'partials/icon.html' with name='clock' %}</span><div><b>Hours</b><div class="muted small">Mon – Sat, 8am – 6pm</div></div></div>
+    </div>
+    <form method="post" class="card card-pad">
+      {% csrf_token %}
+      <h2>Send us a message</h2>
+      <div class="form-grid">{% for field in form %}{% include 'partials/field.html' %}{% endfor %}</div>
+      <button class="btn btn-block" type="submit">Send message</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

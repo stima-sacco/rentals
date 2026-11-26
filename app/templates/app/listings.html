@@ -1,0 +1,65 @@
+{% extends 'base.html' %}{% load rentals_tags %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head">
+    <h1>{{ title }}</h1>
+    <p class="muted" style="margin:0">{{ page.paginator.count }} propert{{ page.paginator.count|pluralize:"y,ies" }} found</p>
+  </div>
+
+  <div class="filter-toggle">
+    <button class="btn btn-light" type="button" data-toggle="filters" aria-expanded="false" aria-controls="filters">{% include 'partials/icon.html' with name='filter' %} Filters</button>
+    <form method="get" style="flex:1;display:flex">
+      {% for k, v in request.GET.items %}{% if k != 'sort' and k != 'page' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+      <label class="sr-only" for="sort-m">Sort</label>
+      <select id="sort-m" name="sort" onchange="this.form.submit()">
+        <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+        <option value="low" {% if sort == 'low' %}selected{% endif %}>Lowest price</option>
+        <option value="high" {% if sort == 'high' %}selected{% endif %}>Highest price</option>
+      </select>
+    </form>
+  </div>
+
+  <div class="listing-layout">
+    <aside id="filters" class="filters">
+      <form method="get" class="card card-pad" action="">
+        {% if not listing_type %}
+        <div class="field"><label for="id_listing">Buy or rent</label>{{ form.listing }}</div>
+        {% endif %}
+        <div class="field"><label for="id_q">Location</label>{{ form.q }}</div>
+        <div class="field"><label for="id_type">Property type</label>{{ form.type }}</div>
+        <div class="field"><label for="id_beds">Bedrooms</label>{{ form.beds }}</div>
+        <div class="field"><label for="id_max_price">Max price (KES)</label>{{ form.max_price }}{{ form.max_price.errors }}</div>
+        <div class="field"><label for="id_sort">Sort by</label>
+          <select id="id_sort" name="sort">
+            <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+            <option value="low" {% if sort == 'low' %}selected{% endif %}>Lowest price</option>
+            <option value="high" {% if sort == 'high' %}selected{% endif %}>Highest price</option>
+          </select>
+        </div>
+        <button class="btn btn-block" type="submit">Show results</button>
+        <a class="btn btn-light btn-block" style="margin-top:8px" href="{{ request.path }}">Clear</a>
+      </form>
+    </aside>
+
+    <div>
+      {% if page.object_list %}
+        <div class="grid three">{% for p in page.object_list %}{% include 'partials/property_card.html' %}{% endfor %}</div>
+        {% if page.has_other_pages %}
+        <nav class="pagination" aria-label="Pages">
+          {% if page.has_previous %}<a class="btn btn-light btn-sm" href="?{% query_replace page=page.previous_page_number %}">‹ Prev</a>{% endif %}
+          <span class="muted small">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="btn btn-light btn-sm" href="?{% query_replace page=page.next_page_number %}">Next ›</a>{% endif %}
+        </nav>
+        {% endif %}
+      {% else %}
+        <div class="card empty">
+          {% include 'partials/icon.html' with name='search' %}
+          <p><b>No properties match your search.</b><br>Try a different area or remove a filter.</p>
+          <a class="btn btn-light" href="{{ request.path }}">Clear filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

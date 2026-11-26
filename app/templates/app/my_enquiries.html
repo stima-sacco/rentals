@@ -1,0 +1,27 @@
+{% extends 'base.html' %}{% load rentals_tags %}
+{% block title %}My enquiries{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head"><h1>My enquiries</h1><p class="muted">Properties you've contacted landlords about.</p></div>
+  {% if items %}
+  <div class="card">
+    <ul class="list">
+      {% for e in items %}
+      <li>
+        <a class="row-link" href="{{ e.property.get_absolute_url }}">
+          <div class="t">{{ e.property.title }}</div>
+          <div class="meta">{{ e.agency.name }} · {{ e.created_at|date:"j M Y" }}</div>
+        </a>
+        <div class="right"><b>{{ e.property.price|short_kes }}</b></div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% else %}
+  <div class="card empty">
+    <p>You haven't sent any enquiries yet.</p>
+    <a class="btn" href="{% url 'app:to_rent' %}">Browse rentals</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

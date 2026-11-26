@@ -1,0 +1,91 @@
+{% extends 'dashboard/base_dash.html' %}{% load rentals_tags %}
+{% block title %}Financial analysis {{ year }}{% endblock %}
+{% block dash %}
+<div class="dash-title">
+  <div><h1>Finances</h1><div class="muted small">Income from rent vs. expenses, {{ year }}</div></div>
+  <form method="get"><label class="sr-only" for="year">Year</label>
+    <select id="year" name="year" onchange="this.form.submit()" style="min-height:38px;width:auto">
+      {% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="stats">
+  <div class="card stat good"><small>Income</small><b>{{ income|kes }}</b><span class="sub">rent collected in {{ year }}</span></div>
+  <div class="card stat"><small>Expenses</small><b>{{ expenses|kes }}</b><span class="sub"><a href="{% url 'app:dash_expenses' %}">view all</a></span></div>
+  <div class="card stat {% if net < 0 %}bad{% else %}good{% endif %}"><small>Net profit</small><b>{{ net|kes }}</b><span class="sub">{{ margin }}% margin</span></div>
+  <div class="card stat {% if arrears > 0 %}bad{% endif %}"><small>Arrears now</small><b>{{ arrears|kes }}</b><span class="sub">across active leases</span></div>
+</div>
+
+<div class="card panel">
+  <div class="panel-head"><h2>Monthly income vs expenses</h2></div>
+  <div class="chart" role="img" aria-label="Bar chart of monthly income and expenses for {{ year }}">
+    {% for m in months %}
+    <div class="col" title="{{ m.label }}: income {{ m.income|kes }}, expenses {{ m.expense|kes }}">
+      <div class="bars">
+        <span class="bar in" style="height:{{ m.income_pct }}%"></span>
+        <span class="bar out" style="height:{{ m.expense_pct }}%"></span>
+      </div>
+      <span class="lbl">{{ m.label|slice:":1" }}<span class="hide-sm">{{ m.label|slice:"1:" }}</span></span>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="legend"><span><i style="background:var(--brand)"></i>Income</span><span><i style="background:var(--accent)"></i>Expenses</span></div>
+</div>
+
+<div class="dash-cols">
+  <div class="card panel">
+    <div class="panel-head"><h2>This month's collection</h2></div>
+    <div class="card-pad">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><b>{{ collected_month|kes }}</b><span class="muted small">of {{ expected_month|kes }}</span></div>
+      <div class="meter"><span style="width:{% if collection_rate > 100 %}100{% else %}{{ collection_rate }}{% endif %}%"></span></div>
+      <p class="muted small" style="margin:8px 0 0">{{ collection_rate }}% of expected rent collected so far.</p>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <div class="panel-head"><h2>Expenses by category</h2></div>
+    <div class="card-pad" style="display:grid;gap:12px">
+      {% for c in categories %}
+      <div>
+        <div style="display:flex;justify-content:space-between" class="small"><span>{{ c.label }}</span><b>{{ c.total|kes }}</b></div>
+        <div class="meter accent"><span style="width:{{ c.pct }}%"></span></div>
+      </div>
+      {% empty %}<p class="muted small" style="margin:0">No expenses recorded for {{ year }}.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="card panel">
+  <div class="panel-head"><h2>Profit by property</h2><span class="small muted">{{ year }}</span></div>
+  {% if per_property %}
+  <table class="table stack">
+    <thead><tr><th>Property</th><th>Status</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead>
+    <tbody>
+    {% for r in per_property %}
+      <tr>
+        <td class="lead" data-label="Property">{{ r.p.title }}</td>
+        <td data-label="Status">{% if r.occupied %}<span class="badge">Occupied</span>{% else %}<span class="badge sale">Vacant</span>{% endif %}</td>
+        <td class="num" data-label="Income">{{ r.income|kes }}</td>
+        <td class="num" data-label="Expenses">{{ r.expense|kes }}</td>
+        <td class="num" data-label="Net"><b style="color:{% if r.net < 0 %}var(--danger){% else %}var(--ok){% endif %}">{{ r.net|kes }}</b></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="card-pad muted">Add rental properties and leases to see profit per property.</div>{% endif %}
+</div>
+
+<div class="card panel">
+  <div class="panel-head"><h2>Month by month</h2></div>
+  <table class="table stack">
+    <thead><tr><th>Month</th><th class="num">Income</th><th class="num">Expenses</th><th class="num">Net</th></tr></thead>
+    <tbody>
+    {% for m in months %}{% if m.income or m.expense %}
+      <tr><td class="lead" data-label="Month">{{ m.label }} {{ year }}</td><td class="num" data-label="Income">{{ m.income|kes }}</td><td class="num" data-label="Expenses">{{ m.expense|kes }}</td><td class="num" data-label="Net"><b>{{ m.net|kes }}</b></td></tr>
+    {% endif %}{% endfor %}
+    <tr><td class="lead" data-label="Month">Total</td><td class="num" data-label="Income"><b>{{ income|kes }}</b></td><td class="num" data-label="Expenses"><b>{{ expenses|kes }}</b></td><td class="num" data-label="Net"><b>{{ net|kes }}</b></td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

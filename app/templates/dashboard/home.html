@@ -1,0 +1,68 @@
+{% extends 'dashboard/base_dash.html' %}{% load rentals_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block dash %}
+<div class="dash-title">
+  <div><h1>Hello, {{ user.display_name }}</h1><div class="muted small">{% now "l, j F Y" %}</div></div>
+  <div class="btn-row">
+    <a class="btn btn-sm" href="{% url 'app:property_new' %}">{% include 'partials/icon.html' with name='plus' %} Listing</a>
+    <a class="btn btn-sm btn-light" href="{% url 'app:payment_new' %}">{% include 'partials/icon.html' with name='wallet' %} Record rent</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card stat good"><small>Collected this month</small><b>{{ stats.income_month|kes }}</b><span class="sub">of {{ stats.expected_month|kes }} expected</span></div>
+  <div class="card stat {% if stats.arrears_total > 0 %}bad{% endif %}"><small>Rent arrears</small><b>{{ stats.arrears_total|kes }}</b><span class="sub">{{ arrears|length }} tenant{{ arrears|length|pluralize }} behind</span></div>
+  <div class="card stat"><small>Occupancy</small><b>{{ stats.occupancy }}%</b><span class="sub">{{ stats.active_leases }} active lease{{ stats.active_leases|pluralize }}</span></div>
+  <div class="card stat"><small>Listings</small><b>{{ stats.listings }}</b><span class="sub">{{ stats.published }} live · {{ stats.unread }} new enquir{{ stats.unread|pluralize:"y,ies" }}</span></div>
+</div>
+
+{% if not stats.listings %}
+<div class="card card-pad panel">
+  <h2>Get started</h2>
+  <p class="muted">Add your first property. Rentals can then be given a lease so you can track rent.</p>
+  <a class="btn" href="{% url 'app:property_new' %}">Add a listing</a>
+</div>
+{% endif %}
+
+<div class="dash-cols">
+  <div class="card panel">
+    <div class="panel-head"><h2>Tenants in arrears</h2><a class="small" href="{% url 'app:dash_leases' %}">All leases</a></div>
+    <ul class="list">
+      {% for l in arrears %}
+      <li><a class="row-link" href="{{ l.get_absolute_url }}"><div class="t">{{ l.tenant_name }}</div><div class="meta">{{ l.property.title }}</div></a>
+          <div class="right"><b style="color:var(--danger)">{{ l.balance|kes }}</b></div></li>
+      {% empty %}<li class="muted">Everyone is up to date. 🎉</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="card panel">
+    <div class="panel-head"><h2>Leases ending soon</h2><span class="small muted">next 60 days</span></div>
+    <ul class="list">
+      {% for l in expiring %}
+      <li><a class="row-link" href="{{ l.get_absolute_url }}"><div class="t">{{ l.tenant_name }}</div><div class="meta">{{ l.property.title }}</div></a>
+          <div class="right"><span class="badge {% if l.days_to_expiry < 30 %}red{% else %}sale{% endif %}">{% if l.days_to_expiry < 0 %}Overdue{% else %}{{ l.days_to_expiry }} days{% endif %}</span><div class="meta">{{ l.end_date|date:"j M Y" }}</div></div></li>
+      {% empty %}<li class="muted">No leases ending soon.</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="card panel">
+    <div class="panel-head"><h2>Recent payments</h2><a class="small" href="{% url 'app:dash_finance' %}">Finances</a></div>
+    <ul class="list">
+      {% for pay in recent_payments %}
+      <li><a class="row-link" href="{{ pay.lease.get_absolute_url }}"><div class="t">{{ pay.lease.tenant_name }}</div><div class="meta">{{ pay.paid_on|date:"j M" }} · {{ pay.get_method_display }}{% if pay.reference %} · {{ pay.reference }}{% endif %}</div></a>
+          <div class="right"><b>{{ pay.amount|kes }}</b></div></li>
+      {% empty %}<li class="muted">No payments recorded yet.</li>{% endfor %}
+    </ul>
+  </div>
+
+  <div class="card panel">
+    <div class="panel-head"><h2>Latest enquiries</h2><a class="small" href="{% url 'app:dash_enquiries' %}">Inbox</a></div>
+    <ul class="list">
+      {% for e in recent_enquiries %}
+      <li><a class="row-link" href="{% url 'app:dash_enquiries' %}"><div class="t">{% if not e.is_read %}<span class="badge">New</span> {% endif %}{{ e.name }}</div><div class="meta">{{ e.property.title }}</div></a>
+          <div class="right meta">{{ e.created_at|timesince }} ago</div></li>
+      {% empty %}<li class="muted">No enquiries yet.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

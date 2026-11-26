@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Houses & apartments to rent and buy{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Find your next home in Kenya</h1>
+    <p>Browse houses and apartments to rent or buy, straight from landlords and agents.</p>
+
+    <form action="{% url 'app:search' %}" method="get">
+      <div class="search-tabs" role="radiogroup" aria-label="Buy or rent">
+        <label><input type="radio" name="listing" value="rent" checked><span>Rent</span></label>
+        <label><input type="radio" name="listing" value="sale"><span>Buy</span></label>
+      </div>
+      <div class="search-box">
+        <label class="sr-only" for="q">Location</label>
+        <input id="q" type="search" name="q" placeholder="Where? e.g. Kilimani, Kisumu, Nyali">
+        <div class="row2">
+          <label class="sr-only" for="id_type">Property type</label>
+          {{ search_form.type }}
+          <label class="sr-only" for="id_beds">Bedrooms</label>
+          {{ search_form.beds }}
+        </div>
+        <button class="btn btn-block" type="submit">{% include 'partials/icon.html' with name='search' %} Search</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% if popular_areas %}
+<section class="section" style="padding-bottom:0">
+  <div class="container">
+    <div class="chips">
+      {% for a in popular_areas %}<a class="chip" href="{% url 'app:search' %}?q={{ a.location|urlencode }}">{{ a.location }} <span class="muted">· {{ a.n }}</span></a>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if featured %}
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Featured homes</h2><a href="{% url 'app:search' %}">View all</a></div>
+    <div class="scroller">{% for p in featured %}{% include 'partials/property_card.html' %}{% endfor %}</div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Latest to rent</h2><a href="{% url 'app:to_rent' %}">See all</a></div>
+    {% if latest_rent %}
+      <div class="scroller">{% for p in latest_rent %}{% include 'partials/property_card.html' %}{% endfor %}</div>
+    {% else %}<p class="muted">No rentals listed yet.</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head"><h2>Latest for sale</h2><a href="{% url 'app:for_sale' %}">See all</a></div>
+    {% if latest_sale %}
+      <div class="scroller">{% for p in latest_sale %}{% include 'partials/property_card.html' %}{% endfor %}</div>
+    {% else %}<p class="muted">No properties for sale yet.</p>{% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>How it works</h2>
+    <div class="how">
+      <div class="card"><span class="num">1</span><div><b>Search</b><p class="muted small" style="margin:0">Filter by area, price, type and bedrooms.</p></div></div>
+      <div class="card"><span class="num">2</span><div><b>Contact the owner</b><p class="muted small" style="margin:0">Call, WhatsApp or send an enquiry in one tap.</p></div></div>
+      <div class="card"><span class="num">3</span><div><b>Move in</b><p class="muted small" style="margin:0">Agree terms, sign your lease and get the keys.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta">
+      <div>
+        <h2>Are you a landlord or agent?</h2>
+        <p>List your houses free, then manage leases, rent collection and income reports in one place.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-accent" href="{% url 'app:signup' %}?role=landlord">List your property</a>
+        <a class="btn btn-light" href="{% url 'app:products' %}">See products</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

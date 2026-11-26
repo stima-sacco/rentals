@@ -1,0 +1,56 @@
+{% extends 'dashboard/base_dash.html' %}{% load rentals_tags %}
+{% block title %}Lease – {{ lease.tenant_name }}{% endblock %}
+{% block dash %}
+<div class="dash-title">
+  <div>
+    <h1>{{ lease.tenant_name }}</h1>
+    <div class="muted small">{{ lease.property.title }} · {{ lease.property.location }}</div>
+  </div>
+  <span class="badge {% if lease.status == 'active' %}ok{% elif lease.status == 'pending' %}sale{% else %}grey{% endif %}">{{ lease.get_status_display }}</span>
+</div>
+
+<div class="btn-row" style="margin-bottom:14px">
+  {% if lease.status != 'ended' %}<a class="btn btn-sm" href="{% url 'app:payment_new' %}?lease={{ lease.pk }}">{% include 'partials/icon.html' with name='wallet' %} Record payment</a>{% endif %}
+  <a class="btn btn-sm btn-light" href="{% url 'app:lease_edit' lease.pk %}">Edit lease</a>
+  {% if lease.tenant_phone %}<a class="btn btn-sm btn-light" href="tel:{{ lease.tenant_phone }}">{% include 'partials/icon.html' with name='phone' %} Call</a>
+  <a class="btn btn-sm btn-light" href="sms:{{ lease.tenant_phone }}?body={{ 'Hello '|urlencode }}{{ lease.tenant_name|urlencode }}{{ ', this is a reminder that your rent balance is KES '|urlencode }}{{ lease.balance|floatformat:0 }}">Send reminder</a>{% endif %}
+</div>
+
+<div class="stats">
+  <div class="card stat"><small>Monthly rent</small><b>{{ lease.monthly_rent|kes }}</b><span class="sub">due on day {{ lease.due_day }}</span></div>
+  <div class="card stat"><small>Total paid</small><b>{{ lease.total_paid|kes }}</b><span class="sub">{{ payments|length }} payment{{ payments|length|pluralize }}</span></div>
+  <div class="card stat"><small>Rent due to date</small><b>{{ lease.amount_due|kes }}</b><span class="sub">{{ lease.months_due }} month{{ lease.months_due|pluralize }}</span></div>
+  {% with b=lease.balance %}<div class="card stat {% if b > 0 %}bad{% else %}good{% endif %}"><small>{% if b > 0 %}Arrears{% else %}Credit{% endif %}</small><b>{{ b|kes|cut:"-" }}</b><span class="sub">{% if b > 0 %}owed by tenant{% else %}in advance / up to date{% endif %}</span></div>{% endwith %}
+</div>
+
+<div class="dash-cols">
+  <div class="card panel">
+    <div class="panel-head"><h2>Lease details</h2></div>
+    <div class="ledger">
+      <div><span class="muted">Start date</span><span>{{ lease.start_date|date:"j M Y" }}</span></div>
+      <div><span class="muted">End date</span><span>{% if lease.end_date %}{{ lease.end_date|date:"j M Y" }}{% if lease.status == 'active' and lease.days_to_expiry is not None %} ({{ lease.days_to_expiry }} days){% endif %}{% else %}Open-ended{% endif %}</span></div>
+      <div><span class="muted">Deposit held</span><span>{{ lease.deposit|kes }}</span></div>
+      <div><span class="muted">Phone</span><span>{{ lease.tenant_phone|default:"–" }}</span></div>
+      <div><span class="muted">Email</span><span>{{ lease.tenant_email|default:"–" }}</span></div>
+      <div><span class="muted">ID number</span><span>{{ lease.tenant_id_number|default:"–" }}</span></div>
+      {% if lease.notes %}<div style="display:block"><span class="muted">Notes</span><p class="prose" style="margin:4px 0 0">{{ lease.notes }}</p></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="card panel">
+    <div class="panel-head"><h2>Payment history</h2></div>
+    <ul class="list">
+      {% for pay in payments %}
+      <li><div><div class="t">{{ pay.paid_on|date:"j M Y" }}</div><div class="meta">{{ pay.get_method_display }}{% if pay.reference %} · {{ pay.reference }}{% endif %}</div></div><div class="right"><b>{{ pay.amount|kes }}</b></div></li>
+      {% empty %}<li class="muted">No payments yet.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% if lease.status == 'active' %}
+<form method="post" action="{% url 'app:lease_end' lease.pk %}" class="danger-zone" data-confirm="End this lease today? The property will show as vacant.">
+  {% csrf_token %}<button class="btn btn-danger btn-sm" type="submit">End lease</button>
+  <span class="muted small">Use when the tenant moves out.</span>
+</form>
+{% endif %}
+{% endblock %}

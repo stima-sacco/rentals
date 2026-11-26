@@ -1,0 +1,117 @@
+{% load static %}{% with url=request.resolver_match.url_name %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b6e4f">
+  <meta name="description" content="{% block description %}Find houses and apartments to rent or buy in Kenya. Landlords list properties free and manage leases and rent online.{% endblock %}">
+  <title>{% block title %}Houses for rent & sale{% endblock %} · NyumbaHub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%230b6e4f'/><path d='M5 11 12 5l7 6v8H5z' fill='white'/></svg>">
+  <link rel="stylesheet" href="{% static 'app/css/style.css' %}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+<header class="topbar">
+  <div class="container">
+    <a class="logo" href="{% url 'app:index' %}" aria-label="NyumbaHub home">
+      <span class="logo-mark">{% include 'partials/icon.html' with name='home' %}</span>
+      <span>Nyumba<b>Hub</b></span>
+    </a>
+    <nav class="nav-main" aria-label="Main">
+      <a href="{% url 'app:to_rent' %}" class="{% if url == 'to_rent' %}active{% endif %}">To Rent</a>
+      <a href="{% url 'app:for_sale' %}" class="{% if url == 'for_sale' %}active{% endif %}">For Sale</a>
+      <a href="{% url 'app:products' %}" class="{% if url == 'products' %}active{% endif %}">Products</a>
+      <a href="{% url 'app:contact' %}" class="{% if url == 'contact' %}active{% endif %}">Contact</a>
+    </nav>
+    <div class="top-actions">
+      {% if user.is_authenticated %}
+        {% if user.is_landlord %}
+          <a class="btn btn-sm" href="{% url 'app:dashboard' %}">{% include 'partials/icon.html' with name='grid' %} Dashboard</a>
+        {% else %}
+          <a class="btn btn-sm btn-light" href="{% url 'app:my_enquiries' %}">{% include 'partials/icon.html' with name='chat' %} My enquiries</a>
+        {% endif %}
+        <form method="post" action="{% url 'app:logout' %}" class="hide-xs">{% csrf_token %}
+          <button class="btn btn-sm btn-light" type="submit" title="Sign out">Sign out</button>
+        </form>
+      {% else %}
+        <a class="btn btn-sm btn-light" href="{% url 'app:login' %}">Sign in</a>
+        <a class="btn btn-sm btn-accent hide-xs" href="{% url 'app:signup' %}?role=landlord">List property</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main>
+  {% if messages %}
+    <div class="container">
+      <ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+{% block footer %}
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="logo" href="{% url 'app:index' %}"><span class="logo-mark">{% include 'partials/icon.html' with name='home' %}</span><span>Nyumba<b>Hub</b></span></a>
+        <p class="muted small" style="margin-top:10px">Houses to rent and buy across Kenya, plus simple tools for landlords to manage leases and rent.</p>
+      </div>
+      <div>
+        <h4>Find a home</h4>
+        <ul>
+          <li><a href="{% url 'app:to_rent' %}">Houses to rent</a></li>
+          <li><a href="{% url 'app:for_sale' %}">Houses for sale</a></li>
+          <li><a href="{% url 'app:search' %}?type=land">Land & plots</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Landlords</h4>
+        <ul>
+          <li><a href="{% url 'app:signup' %}?role=landlord">List a property</a></li>
+          <li><a href="{% url 'app:products' %}">Products & pricing</a></li>
+          <li><a href="{% url 'app:login' %}">Sign in</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="{% url 'app:contact' %}">Contact us</a></li>
+          <li><a href="tel:+254700000000">+254 700 000 000</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">&copy; {% now "Y" %} NyumbaHub. All rights reserved.</div>
+  </div>
+</footer>
+{% endblock %}
+
+<nav class="tabbar" aria-label="Quick navigation">
+  <a href="{% url 'app:index' %}" class="{% if url == 'index' %}active{% endif %}">{% include 'partials/icon.html' with name='home' %}Home</a>
+  <a href="{% url 'app:to_rent' %}" class="{% if url == 'to_rent' %}active{% endif %}">{% include 'partials/icon.html' with name='key' %}Rent</a>
+  <a href="{% url 'app:for_sale' %}" class="{% if url == 'for_sale' %}active{% endif %}">{% include 'partials/icon.html' with name='tag' %}Buy</a>
+  <a href="{% url 'app:products' %}" class="{% if url == 'products' %}active{% endif %}">{% include 'partials/icon.html' with name='box' %}Products</a>
+  {% if user.is_landlord %}
+  <a href="{% url 'app:dashboard' %}" class="{% if request.path|slice:':11' == '/dashboard/' %}active{% endif %}">{% include 'partials/icon.html' with name='grid' %}Manage</a>
+  {% else %}
+  <a href="{% url 'app:contact' %}" class="{% if url == 'contact' %}active{% endif %}">{% include 'partials/icon.html' with name='phone' %}Contact</a>
+  {% endif %}
+</nav>
+
+<script>
+  // Mobile "Filters" toggle on listing pages
+  document.querySelectorAll('[data-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.dataset.toggle);
+      if (el) { el.classList.toggle('open'); btn.setAttribute('aria-expanded', el.classList.contains('open')); }
+    });
+  });
+  // Confirm before destructive actions
+  document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+    f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>{% endwith %}

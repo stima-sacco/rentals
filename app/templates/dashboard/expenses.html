@@ -1,0 +1,23 @@
+{% extends 'dashboard/base_dash.html' %}{% load rentals_tags %}
+{% block title %}Expenses{% endblock %}
+{% block dash %}
+<div class="dash-title">
+  <div><h1>Expenses</h1><div class="muted small">Total recorded: {{ total|kes }}</div></div>
+  <a class="btn btn-sm" href="{% url 'app:expense_new' %}">{% include 'partials/icon.html' with name='plus' %} Add expense</a>
+</div>
+<div class="card">
+  <ul class="list">
+    {% for e in expenses %}
+    <li>
+      <a class="row-link" href="{% url 'app:expense_edit' e.pk %}">
+        <div class="t">{{ e.get_category_display }}{% if e.note %} – {{ e.note }}{% endif %}</div>
+        <div class="meta">{{ e.spent_on|date:"j M Y" }} · {{ e.property.title|default:"General" }}</div>
+      </a>
+      <div class="right"><b>{{ e.amount|kes }}</b></div>
+    </li>
+    {% empty %}
+    <li class="muted">No expenses yet. Record repairs, bills and fees here to see your true profit.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

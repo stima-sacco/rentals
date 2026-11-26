@@ -1,0 +1,22 @@
+{% extends 'dashboard/base_dash.html' %}
+{% block title %}Team{% endblock %}
+{% block dash %}
+<div class="dash-title"><div><h1>Team</h1><div class="muted small">People who can manage {{ request.agency.name }}</div></div></div>
+<div class="card panel">
+  <ul class="list">
+    {% for m in members %}
+    <li><div class="agent"><span class="avatar" style="width:38px;height:38px;font-size:.85rem">{{ m.display_name|slice:":2" }}</span><div><div class="t">{{ m.name|default:m.email }}</div><div class="meta">{{ m.email }}{% if m.phone %} · {{ m.phone }}{% endif %}</div></div></div>
+        <span class="badge {% if m.is_agency_admin %}ok{% else %}grey{% endif %}">{% if m.is_agency_admin %}Owner{% else %}Staff{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+</div>
+{% if form %}
+<form method="post" class="card card-pad">
+  {% csrf_token %}
+  <h2>Add a team member</h2>
+  <p class="muted small">They sign in with this email and password and only see this workspace.</p>
+  <div class="form-grid">{% for field in form %}{% include 'partials/field.html' %}{% endfor %}</div>
+  <button class="btn" type="submit">Add member</button>
+</form>
+{% endif %}
+{% endblock %}

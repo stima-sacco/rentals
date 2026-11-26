@@ -1,0 +1,38 @@
+{% extends 'dashboard/base_dash.html' %}{% load rentals_tags %}
+{% block title %}My listings{% endblock %}
+{% block dash %}
+<div class="dash-title">
+  <div><h1>Listings</h1><div class="muted small">{{ props|length }}{% if request.agency.listing_limit %} of {{ request.agency.listing_limit }}{% endif %} on {{ request.agency.get_plan_display }}</div></div>
+  <a class="btn btn-sm" href="{% url 'app:property_new' %}">{% include 'partials/icon.html' with name='plus' %} Add listing</a>
+</div>
+<div class="card">
+  {% if props %}
+  <table class="table stack">
+    <thead><tr><th>Property</th><th>Type</th><th class="num">Price</th><th>Status</th><th>Enquiries</th><th></th></tr></thead>
+    <tbody>
+    {% for p in props %}
+      <tr>
+        <td class="lead" data-label="Property"><div>{{ p.title }}<div class="muted small" style="font-weight:400">{{ p.location }}</div></div></td>
+        <td data-label="Type"><span class="badge {{ p.listing_type }}">{{ p.get_listing_type_display }}</span></td>
+        <td class="num" data-label="Price">{{ p.price|kes }}</td>
+        <td data-label="Status">
+          {% if p.is_published %}<span class="badge ok">Live</span>{% else %}<span class="badge grey">Hidden</span>{% endif %}
+          {% if p.is_rental %}{% if p.n_active %}<span class="badge">Occupied</span>{% else %}<span class="badge sale">Vacant</span>{% endif %}{% endif %}
+        </td>
+        <td data-label="Enquiries">{{ p.n_enquiries }}</td>
+        <td data-label="">
+          <div class="btn-row" style="justify-content:flex-end">
+            <a class="btn btn-sm btn-light" href="{% url 'app:property_edit' p.pk %}">Edit</a>
+            {% if p.is_rental and not p.n_active %}<a class="btn btn-sm" href="{% url 'app:lease_new' %}?property={{ p.pk }}">Add tenant</a>{% endif %}
+            {% if p.is_published %}<a class="btn btn-sm btn-light" href="{{ p.get_absolute_url }}">View</a>{% endif %}
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty"><p>No listings yet.</p><a class="btn" href="{% url 'app:property_new' %}">Add your first listing</a></div>
+  {% endif %}
+</div>
+{% endblock %}

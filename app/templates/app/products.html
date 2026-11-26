@@ -1,0 +1,47 @@
+{% extends 'base.html' %}{% load rentals_tags %}
+{% block title %}Products for landlords & agents{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Products for landlords & agents</h1>
+    <p>Advertise your houses, then run your rentals from your phone: leases, rent, expenses and profit, all in your own private workspace.</p>
+    <a class="btn btn-accent" href="{% url 'app:signup' %}?role=landlord">Start free</a>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>What you get</h2>
+    <div class="features">
+      <div class="card feature"><span class="ico">{% include 'partials/icon.html' with name='building' %}</span><div><b>Listings</b><p class="muted small" style="margin:0">Advertise houses to rent or for sale with photos, price and location. Enquiries come straight to your inbox.</p></div></div>
+      <div class="card feature"><span class="ico">{% include 'partials/icon.html' with name='file' %}</span><div><b>Lease management</b><p class="muted small" style="margin:0">Record tenants, rent, deposits and lease dates. See who is in arrears and which leases are about to expire.</p></div></div>
+      <div class="card feature"><span class="ico">{% include 'partials/icon.html' with name='chart' %}</span><div><b>Financial analysis</b><p class="muted small" style="margin:0">Monthly income vs expenses, net profit, collection rate, occupancy and profit per property.</p></div></div>
+      <div class="card feature"><span class="ico">{% include 'partials/icon.html' with name='wallet' %}</span><div><b>Rent & expense tracking</b><p class="muted small" style="margin:0">Log M-Pesa, bank and cash payments with references, and every repair or bill against the right house.</p></div></div>
+      <div class="card feature"><span class="ico">{% include 'partials/icon.html' with name='users' %}</span><div><b>Your own workspace</b><p class="muted small" style="margin:0">Each landlord or agency gets a separate, private account. Add caretakers or staff to help you.</p></div></div>
+      <div class="card feature"><span class="ico">{% include 'partials/icon.html' with name='shield' %}</span><div><b>Agency profile</b><p class="muted small" style="margin:0">A public page that shows all your available listings, ready to share with clients.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2>Simple pricing</h2>
+    <p class="muted">Pay monthly. Upgrade or cancel anytime.</p>
+    <div class="plans">
+      {% for plan in plans %}
+      <div class="card plan{% if plan.popular %} popular{% endif %}">
+        <div class="tag">{{ plan.tag }}</div>
+        <h3 style="margin-top:4px">{{ plan.name }}</h3>
+        <div class="amount">{% if plan.price %}{{ plan.price|kes }} <small>/ month</small>{% else %}Free{% endif %}</div>
+        <ul class="ticks">{% for f in plan.features %}<li>{% include 'partials/icon.html' with name='check' %} {{ f }}</li>{% endfor %}</ul>
+        {% if plan.price %}
+          <a class="btn btn-block{% if not plan.popular %} btn-light{% endif %}" href="{% url 'app:contact' %}?subject={{ plan.name|urlencode }}%20plan">Choose {{ plan.name }}</a>
+        {% else %}
+          <a class="btn btn-block btn-light" href="{% url 'app:signup' %}?role=landlord">Start free</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
