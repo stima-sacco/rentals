@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-c#k&&nxsy1$59l!2+s_r_l^xnwug==$kzurg3oxu$9u=m=_zs0'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['rentals.chriscamservices.co.ke']
 
