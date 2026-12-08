@@ -53,6 +53,14 @@ class Command(BaseCommand):
                             '0733 000 222', 'Nyali, Mombasa', Agency.PLAN_FREE)
         CustomUser.objects.filter(email='seeker@demo.co.ke').exists() or \
             CustomUser.objects.create_user('seeker@demo.co.ke', PASSWORD, name='Brian Kip')
+        # Team member: works in a workspace but is not its admin
+        CustomUser.objects.filter(email='staff@demo.co.ke').exists() or \
+            CustomUser.objects.create_user('staff@demo.co.ke', PASSWORD, name='Mary Akinyi',
+                                           phone='0700 000 333', role=CustomUser.ROLE_LANDLORD,
+                                           agency=a1, is_agency_admin=False)
+        # Platform superuser for /admin/
+        CustomUser.objects.filter(email='admin@demo.co.ke').exists() or \
+            CustomUser.objects.create_superuser('admin@demo.co.ke', PASSWORD, name='Site Admin')
 
         for i, row in enumerate(RENTALS):
             agency = a2 if 'Mombasa' in row[2] else a1
@@ -99,8 +107,9 @@ class Command(BaseCommand):
                                    message=f'Hi, is "{prop.title}" still available? Can I view on Saturday?')
 
         self.stdout.write(self.style.SUCCESS(
-            'Demo data ready. Sign in as landlord@demo.co.ke, agent@demo.co.ke '
-            f'or seeker@demo.co.ke (password: {PASSWORD}).'))
+            'Demo data ready. Sign in as admin@demo.co.ke (superuser), landlord@demo.co.ke, '
+            'agent@demo.co.ke, staff@demo.co.ke or seeker@demo.co.ke '
+            f'(password: {PASSWORD}).'))
 
     def workspace(self, name, email, person, phone, location, plan):
         agency, _ = Agency.objects.get_or_create(

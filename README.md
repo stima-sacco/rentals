@@ -12,7 +12,7 @@ python manage.py seed_demo        # optional: demo landlords, listings, leases, 
 python manage.py createsuperuser  # optional: for /admin/
 python manage.py runserver
 ```
-Demo sign-ins (password `demo12345`): `landlord@demo.co.ke`, `agent@demo.co.ke`, `seeker@demo.co.ke`.
+Demo sign-ins (password `demo12345`): `admin@demo.co.ke` (superuser), `landlord@demo.co.ke`, `agent@demo.co.ke`, `staff@demo.co.ke` (team member), `seeker@demo.co.ke`.
 
 ## Public pages
 | URL | Page |
