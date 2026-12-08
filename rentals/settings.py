@@ -117,11 +117,10 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = 'static/'
-
-# Uploaded property photos
-MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+STATIC_ROOT = '/home/ueqxglwi/rentals.chriscamservices.co.ke/static/'
+MEDIA_ROOT = '/home/ueqxglwi/rentals.chriscamservices.co.ke/media/'
+STATIC_URL = '/static/'
+MEDIA_URL = '/media/'
 
 # Accounts
 LOGIN_URL = 'app:login'
