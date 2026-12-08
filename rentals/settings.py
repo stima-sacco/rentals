@@ -24,7 +24,7 @@ SECRET_KEY = 'django-insecure-c#k&&nxsy1$59l!2+s_r_l^xnwug==$kzurg3oxu$9u=m=_zs0
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['rentals.chriscamservices.co.ke']
 
 
 # Application definition
@@ -138,3 +138,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+try:
+    from . local_settings import *
+except ImportError:
+    pass
